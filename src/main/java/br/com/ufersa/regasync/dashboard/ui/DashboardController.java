@@ -25,6 +25,7 @@ public class DashboardController {
         model.addAttribute("periodLabel",period.label());
         model.addAttribute("dailyChart",java.time.Duration.between(period.start(),period.end()).compareTo(java.time.Duration.ofDays(7))>0);
         model.addAttribute("consumption",overview.consumption());
+        model.addAttribute("dailyConsumption",overview.dailyConsumption());
         model.addAttribute("totalSensors",overview.totalSensors());
         model.addAttribute("activeSensors",overview.activeSensors());
         model.addAttribute("humiditySensors",overview.humiditySensors());

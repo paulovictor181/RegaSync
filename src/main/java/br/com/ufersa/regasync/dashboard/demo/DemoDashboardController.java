@@ -23,7 +23,8 @@ public class DemoDashboardController {
         model.addAttribute("from",period.from());model.addAttribute("to",period.to());
         model.addAttribute("periodLabel",period.label());
         model.addAttribute("dailyChart",Duration.between(period.start(),period.end()).compareTo(Duration.ofDays(7))>0);
-        model.addAttribute("consumption",demo.consumption());model.addAttribute("totalSensors",2);
+        model.addAttribute("consumption",demo.consumption());
+        model.addAttribute("dailyConsumption",demo.dailyConsumption());model.addAttribute("totalSensors",2);
         model.addAttribute("activeSensors",2);model.addAttribute("humiditySensors",1);model.addAttribute("flowSensors",1);
         model.addAttribute("sensors",demo.sensors());model.addAttribute("charts",demo.charts());
         model.addAttribute("latestReadings",demo.latest());model.addAttribute("pumpEvent",demo.pumpEvent());

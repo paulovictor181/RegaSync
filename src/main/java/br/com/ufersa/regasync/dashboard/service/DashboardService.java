@@ -23,7 +23,8 @@ public class DashboardService {
     }
     public record Overview(long totalSensors, long activeSensors, long humiditySensors, long flowSensors,
                            Page<Sensor> sensors, Map<Long, SensorChartService.Chart> charts,
-                           Map<Long, SensorReading> latestReadings, PumpEvent pumpEvent,WaterConsumptionService.Consumption consumption) {}
+                           Map<Long, SensorReading> latestReadings, PumpEvent pumpEvent,WaterConsumptionService.Consumption consumption,
+                           WaterConsumptionService.DailyTable dailyConsumption) {}
     @Transactional(readOnly=true)
     public Overview overview(int page,ReportPeriod period) {
         var monitored=sensors.search(null,null,true,page,6,"name","asc");
@@ -31,6 +32,6 @@ public class DashboardService {
         return new Overview(repository.count(),repository.countByActive(true),
                 repository.countByTypeAndActive(SensorType.UMIDADE,true),
                 repository.countByTypeAndActive(SensorType.FLUXO,true),
-                monitored,charts.charts(ids,period.start(),period.end()),sensors.latestFor(ids),pump.latest().orElse(null),water.consumption(period));
+                monitored,charts.charts(ids,period.start(),period.end()),sensors.latestFor(ids),pump.latest().orElse(null),water.consumption(period),water.daily(period));
     }
 }

@@ -58,6 +58,29 @@ class WaterConsumptionTests extends IntegrationTestSupport {
         assertThat(html).contains("75,000 L","25,000 L","75,00%","25,00%","water-automatic","water-manual");
         assertThat(html).doesNotContain("private@example.com","other");
     }
+    @Test void dailyTableSplitsAutomaticAndManualPerBrazilianDay() throws Exception {
+        var twoDays=new ReportPeriod(LocalDate.of(2026,11,9),LocalDate.of(2026,11,10));
+        reading("d1",period.start().plusSeconds(3600),40000,600000);
+        Instant second=period.end().plusSeconds(3600);
+        reading("d2",second,100000,600000);
+        manual("esp32",second.minusSeconds(150),second,25000);
+        var table=service.daily(twoDays);
+        assertThat(table.truncated()).isFalse();
+        assertThat(table.days()).extracting(WaterConsumptionService.DailyConsumption::day)
+                .containsExactly(LocalDate.of(2026,11,9),LocalDate.of(2026,11,10));
+        assertThat(table.days().get(0).automatic()).isEqualByComparingTo("40");
+        assertThat(table.days().get(0).manual()).isZero();
+        assertThat(table.days().get(1).automatic()).isEqualByComparingTo("75");
+        assertThat(table.days().get(1).manual()).isEqualByComparingTo("25");
+        assertThat(table.days().get(1).total()).isEqualByComparingTo("100");
+        String html=mvc.perform(get("/dashboard").param("from","2026-11-09").param("to","2026-11-10"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(html).contains("Consumo diário por sistema","09/11/2026","10/11/2026","40,000 L");
+        var month=service.daily(new ReportPeriod(LocalDate.of(2026,10,1),LocalDate.of(2026,11,30)));
+        assertThat(month.truncated()).isTrue();
+        assertThat(month.days()).hasSize(WaterConsumptionService.MAX_DAILY_ROWS);
+        assertThat(month.days().getLast().day()).isEqualTo(LocalDate.of(2026,11,30));
+    }
     @Test void emptyAndManualOnlyPeriodsHaveSafePercentages() {
         var empty=service.consumption(period);
         assertThat(empty.total()).isZero();assertThat(empty.automaticPercent()).isZero();assertThat(empty.manualPercent()).isZero();

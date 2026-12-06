@@ -1,6 +1,7 @@
 package br.com.ufersa.regasync.dashboard.demo;
 
-import br.com.ufersa.regasync.dashboard.service.WaterConsumptionService.Consumption;
+import br.com.ufersa.regasync.dashboard.service.WaterConsumptionService;
+import br.com.ufersa.regasync.dashboard.service.WaterConsumptionService.*;
 import br.com.ufersa.regasync.irrigation.repository.ManualIrrigationRepository;
 import br.com.ufersa.regasync.pump.model.PumpEvent;
 import br.com.ufersa.regasync.pump.repository.*;
@@ -33,7 +34,7 @@ public class DemoDashboardService {
     public record DemoSensor(long id,String name,SensorType type,boolean active) {}
     public record DemoReading(BigDecimal convertedValue,String unit,Instant measuredAt) {}
     public record Demo(Page<DemoSensor> sensors,Map<Long,Chart> charts,Map<Long,DemoReading> latest,
-                       Consumption consumption,PumpEvent pumpEvent) {}
+                       Consumption consumption,DailyTable dailyConsumption,PumpEvent pumpEvent) {}
     @Transactional(readOnly=true)
     public boolean available() {
         return enabled && readings.count()==0 && manual.count()==0 && events.count()==0 && states.count()==0;
@@ -75,7 +76,12 @@ public class DemoDashboardService {
         BigDecimal total=BigDecimal.valueOf(days*100);
         var consumption=new Consumption(total.multiply(new BigDecimal("0.75")),total.multiply(new BigDecimal("0.25")),total,
                 BigDecimal.valueOf(75),BigDecimal.valueOf(25),false);
-        return new Demo(new PageImpl<>(sensors),charts,latest,consumption,
+        var first=period.to().minusDays(WaterConsumptionService.MAX_DAILY_ROWS-1L);
+        boolean truncated=period.from().isBefore(first);
+        List<DailyConsumption> rows=new ArrayList<>();
+        for(var day=truncated?first:period.from();!day.isAfter(period.to());day=day.plusDays(1))
+            rows.add(new DailyConsumption(day,new BigDecimal("75"),new BigDecimal("25"),BigDecimal.valueOf(100),false));
+        return new Demo(new PageImpl<>(sensors),charts,latest,consumption,new DailyTable(rows,truncated),
                 new PumpEvent("demo",false,false,period.end().minusSeconds(3600)));
     }
 }

@@ -25,6 +25,21 @@ public class WaterConsumptionService {
             this(automatic,manual,total,automaticPercent,manualPercent,incomplete,0,BigDecimal.ZERO,0);
         }
     }
+    public record DailyConsumption(java.time.LocalDate day,BigDecimal automatic,BigDecimal manual,BigDecimal total,boolean incomplete) {}
+    public record DailyTable(java.util.List<DailyConsumption> days,boolean truncated) {}
+    public static final int MAX_DAILY_ROWS=31;
+    @Transactional(readOnly=true)
+    public DailyTable daily(ReportPeriod period) {
+        var first=period.to().minusDays(MAX_DAILY_ROWS-1L);
+        boolean truncated=period.from().isBefore(first);
+        var day=truncated?first:period.from();
+        var rows=new java.util.ArrayList<DailyConsumption>();
+        for(;!day.isAfter(period.to());day=day.plusDays(1)) {
+            var c=consumption(new ReportPeriod(day,day));
+            rows.add(new DailyConsumption(day,c.automatic(),c.manual(),c.total(),c.incomplete()));
+        }
+        return new DailyTable(rows,truncated);
+    }
     @Transactional(readOnly=true)
     public Consumption consumption(ReportPeriod period) {
         var limits=quality.limits();
