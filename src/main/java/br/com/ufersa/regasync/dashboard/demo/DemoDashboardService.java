@@ -59,17 +59,23 @@ public class DemoDashboardService {
         for(var sensor:sensors) {
             List<Point> points=new ArrayList<>();
             StringBuilder path=new StringBuilder();
-            double maximum=sensor.type()==SensorType.UMIDADE?100:0.14;
+            boolean flow=sensor.type()==SensorType.FLUXO;
+            boolean minute=interval.equals("minute");
+            // 100 L por dia, regados das 08h às 14h: o gráfico de fluxo mostra litros por intervalo.
+            int bucketMinutes=minute?1:daily?1440:60;
+            double maximum=flow?(daily?100:100d/360*bucketMinutes):100;
             for(int i=0;i<buckets;i++) {
                 double fraction=buckets==1?0.5:i/(double)(buckets-1);
                 Instant at=period.start().plusMillis((long)(Duration.between(period.start(),period.end()).toMillis()*fraction));
                 if(!at.isBefore(period.end())) at=period.end().minusSeconds(1);
-                double value=sensor.type()==SensorType.UMIDADE?52+14*Math.sin(i*Math.PI/6):(i%24>=8 && i%24<14?100d/360:0);
-                if(daily) value=sensor.type()==SensorType.UMIDADE?52+6*Math.sin(i):100d/1440;
+                int hour=(minute?i/60:i)%24;
+                double rate=daily?100d/1440:(hour>=8 && hour<14?100d/360:0);
+                double value=flow?rate*bucketMinutes:(daily?52+6*Math.sin(i):52+14*Math.sin(i*Math.PI/6));
                 double x=40+fraction*540,y=160-value/maximum*130;
                 path.append(String.format(Locale.ROOT,"%s %.2f %.2f ",i==0?"M":"L",x,y));
-                points.add(new Point(x,y,dates.format(at)+" · Média: "+String.format(Locale.forLanguageTag("pt-BR"),"%.2f",value)+" · dados fictícios"));
-                latest.put(sensor.id(),new DemoReading(BigDecimal.valueOf(value),sensor.type().unit(),at));
+                String formatted=String.format(Locale.forLanguageTag("pt-BR"),"%.2f",value);
+                points.add(new Point(x,y,dates.format(at)+(flow?" · Volume: "+formatted+" L":" · Média: "+formatted)+" · dados fictícios"));
+                latest.put(sensor.id(),new DemoReading(BigDecimal.valueOf(flow?rate:value),sensor.type().unit(),at));
             }
             charts.put(sensor.id(),new Chart(path.toString(),points,String.format(Locale.forLanguageTag("pt-BR"),"%.2f",maximum),buckets));
         }

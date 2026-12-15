@@ -86,12 +86,14 @@ class FlowQualityTests extends IntegrationTestSupport {
         var hourly=charts.charts(List.of(sensor.getId()),period.start(),period.end(),"hour").get(sensor.getId());
         var minute=charts.charts(List.of(sensor.getId()),period.start(),period.end(),"minute").get(sensor.getId());
         assertThat(hourly.points()).hasSize(1);assertThat(minute.points()).hasSize(2);
+        // Fluxo mostra o volume do intervalo: 1 L + 2 L na mesma hora, não a média da vazão.
+        assertThat(hourly.points().getFirst().label()).contains("Volume: 3,00 L");
         String html=mvc.perform(get("/sensores/"+sensor.getId()+"/grafico").param("from","2026-11-05").param("to","2026-11-05").param("interval","minute"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(html).contains("Médias por minuto","1 minuto","05/11/2026 00:00","chart-point-detail","max-w-[100rem]");
+        assertThat(html).contains("Litros por minuto","(L)","1 minuto","05/11/2026 00:00","chart-point-detail","max-w-[100rem]");
         String precise=mvc.perform(get("/sensores/"+sensor.getId()+"/grafico").param("startAt","2026-11-05T00:59").param("endAt","2026-11-05T01:00:30").param("interval","minute"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(precise).contains("Média: 1,00").doesNotContain("Média: 2,00");
+        assertThat(precise).contains("Volume: 1,00 L").doesNotContain("Volume: 2,00 L");
         String bounded=mvc.perform(get("/sensores/"+sensor.getId()+"/grafico").param("from","2026-01-01").param("to","2026-11-05").param("interval","minute"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(bounded).contains("até 4.096 intervalos");

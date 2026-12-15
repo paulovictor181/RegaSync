@@ -81,7 +81,7 @@
       </p>
       <p th:if="${chartError}" class="notice-error mt-4" role="alert" th:text="${chartError}"></p>
       <section class="mt-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
-        <div th:replace="~{sensors/chart :: chart(${chart},${sensor.type.unit()})}"></div>
+        <div th:replace="~{sensors/chart :: chart(${chart},${sensor.type})}"></div>
         <p
           id="chart-point-detail"
           class="mt-5 rounded-xl bg-brand-50 p-4 text-sm"

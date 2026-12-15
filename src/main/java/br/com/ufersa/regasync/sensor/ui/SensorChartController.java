@@ -36,7 +36,7 @@ public class SensorChartController {
         model.addAttribute("sensor",sensor);model.addAttribute("from",period.from());model.addAttribute("to",period.to());
         model.addAttribute("periodLabel",startAt.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))+" a "+endAt.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));model.addAttribute("interval",interval);
         model.addAttribute("dailyChart",interval.equals("day") || (interval.equals("auto") && Duration.between(start,end).compareTo(Duration.ofDays(7))>0));
-        model.addAttribute("chartIntervalLabel",switch(interval) { case "minute" -> "Médias por minuto";case "hour" -> "Médias por hora";case "day" -> "Médias por dia";default -> Duration.between(start,end).compareTo(Duration.ofDays(7))>0?"Médias por dia":"Médias por hora";});
+        model.addAttribute("chartInterval",switch(interval) { case "minute" -> "por minuto";case "hour" -> "por hora";case "day" -> "por dia";default -> Duration.between(start,end).compareTo(Duration.ofDays(7))>0?"por dia":"por hora";});
         try { model.addAttribute("chart",charts.charts(List.of(id),start,end,interval).get(id)); }
         catch(IllegalArgumentException e) { model.addAttribute("chartError",e.getMessage()); }
         return "sensors/chart-expanded";

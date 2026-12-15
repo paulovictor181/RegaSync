@@ -53,6 +53,8 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading,Lon
         long getSamples();
         boolean getInterference();
         String getInterferenceReason();
+        /** Verdadeiro para sensores de fluxo, cujo valor é o volume (L) do intervalo. */
+        boolean getFlow();
     }
     @Query(value="""
             select sensor_id as sensorId, date_trunc(:bucket, measured_at at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo' as measuredAt,
@@ -60,7 +62,9 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading,Lon
                    case when interval_ms is not null and converted_value>:maximum then 'Vazão acima do limite'
                         when interval_ms is not null and converted_value>0 and converted_value<:minimum then 'Vazão abaixo do limite'
                         when interval_ms is not null and converted_value<0 then 'Vazão negativa' else null end as interferenceReason,
-                   avg(converted_value) as value, count(*) as samples
+                   case when bool_and(interval_ms is not null) then coalesce(sum(volume_liters),0)
+                        else avg(converted_value) end as value,
+                   bool_and(interval_ms is not null) as flow, count(*) as samples
             from sensor_readings where sensor_id in (:ids) and measured_at >= :from and measured_at < :to
             group by 1, 2, 3, 4
             order by sensor_id, measuredAt, interference

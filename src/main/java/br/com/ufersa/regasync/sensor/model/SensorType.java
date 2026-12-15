@@ -8,4 +8,8 @@ public enum SensorType {
     public String topic(int number) { return "/" + prefix + "/" + number; }
     public String prefix() { return prefix; }
     public String unit() { return unit; }
+    /** Unidade do gráfico: o fluxo é exibido como volume (L) por intervalo, não como vazão média. */
+    public String chartUnit() { return this==FLUXO ? "L" : unit; }
+    /** Prefixo da legenda do gráfico, completado com "por hora", "por dia" ou "por minuto". */
+    public String chartMetric() { return this==FLUXO ? "Litros" : "Médias"; }
 }

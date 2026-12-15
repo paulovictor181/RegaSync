@@ -31,7 +31,7 @@
         class="block rounded-xl focus-visible:outline-2 focus-visible:outline-brand-600"
         aria-label="Abrir gráfico ampliado"
       >
-        <div th:replace="~{sensors/chart :: chart(${chart}, ${sensor.type.unit()})}"></div>
+        <div th:replace="~{sensors/chart :: chart(${chart}, ${sensor.type})}"></div>
         <span class="mt-3 block text-sm font-semibold text-brand-700">Ampliar gráfico ↗</span>
       </a>
       <section class="mt-8 rounded-2xl border border-brand-200 bg-brand-50 p-7">
@@ -162,7 +162,12 @@
               </td>
             </tr>
             <tr th:if="${readings.empty}">
-              <td th:colspan="${consumption != null ? 5 : 4}" class="p-8 text-center text-slate-500">Ainda não há leituras.</td>
+              <td
+                th:colspan="${consumption != null ? 5 : 4}"
+                class="p-8 text-center text-slate-500"
+              >
+                Ainda não há leituras.
+              </td>
             </tr>
           </tbody>
         </table>

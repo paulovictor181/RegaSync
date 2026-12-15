@@ -43,7 +43,7 @@ class SensorDashboardTests extends IntegrationTestSupport {
         var result=charts.charts(java.util.List.of(moisture.getId(),flow.getId()));
         assertThat(result.get(moisture.getId()).samples()).isEqualTo(2);
         assertThat(result.get(moisture.getId()).points()).singleElement().satisfies(p -> assertThat(p.label()).contains("30,00"));
-        assertThat(result.get(flow.getId()).points()).singleElement().satisfies(p -> assertThat(p.label()).contains("5,00"));
+        assertThat(result.get(flow.getId()).points()).singleElement().satisfies(p -> assertThat(p.label()).contains("Volume: 1,00 L"));
         String html=mvc.perform(get("/dashboard").param("from",hour.atZone(BrazilianDates.ZONE).toLocalDate().toString()).param("to",Instant.now().atZone(BrazilianDates.ZONE).toLocalDate().toString())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(html).contains("Acionamentos da bomba", "Evolução", "<svg", "30,00", "L/min");
         assertThat(html).doesNotContain("name=\"q\"", "name=\"sort\"", "Cadastrar sensor", "Configurar");

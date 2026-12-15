@@ -44,7 +44,7 @@ public class DemoDashboardController {
         model.addAttribute("interval",interval);model.addAttribute("periodLabel",period.label());
         boolean daily=interval.equals("day") || (interval.equals("auto") && Duration.between(period.start(),period.end()).compareTo(Duration.ofDays(7))>0);
         model.addAttribute("dailyChart",daily);
-        model.addAttribute("chartIntervalLabel",interval.equals("minute")?"Médias por minuto":daily?"Médias por dia":"Médias por hora");
+        model.addAttribute("chartInterval",interval.equals("minute")?"por minuto":daily?"por dia":"por hora");
         return "sensors/chart-expanded";
     }
 

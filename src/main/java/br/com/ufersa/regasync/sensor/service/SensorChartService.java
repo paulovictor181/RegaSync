@@ -57,7 +57,8 @@ public class SensorChartService {
                 boolean gap = previous == null || Duration.between(previous, row.getMeasuredAt()).toMinutes() > (bucket.equals("day")?1500:bucket.equals("hour")?60:1);
                 if(!row.getInterference()) path.append(String.format(Locale.ROOT, "%s %.2f %.2f ", gap ? "M" : "L", x, y));
                 String value = String.format(Locale.forLanguageTag("pt-BR"), "%.2f", row.getValue());
-                points.add(new Point(x, y, dates.format(row.getMeasuredAt()) + " · Média: " + value + " · " + row.getSamples() + " leituras"+(row.getInterference()?" · Possível interferência · "+row.getInterferenceReason()+" · excluída do consumo":""),row.getInterference()));
+                String measure = row.getFlow() ? "Volume: " + value + " L" : "Média: " + value;
+                points.add(new Point(x, y, dates.format(row.getMeasuredAt()) + " · " + measure + " · " + row.getSamples() + " leituras"+(row.getInterference()?" · Possível interferência · "+row.getInterferenceReason()+" · excluída do consumo":""),row.getInterference()));
                 samples += row.getSamples();
                 if(row.getInterference()) interferenceSamples+=row.getSamples();
                 else previous = row.getMeasuredAt();

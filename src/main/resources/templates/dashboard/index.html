@@ -111,13 +111,16 @@
                   th:text="${#numbers.formatDecimal(d.manual,1,'POINT',3,'COMMA')+' L'}"
                 ></td>
                 <td class="px-5 py-2.5 text-right font-semibold tabular-nums">
-                  <span th:text="${#numbers.formatDecimal(d.total,1,'POINT',3,'COMMA')+' L'}"></span>
+                  <span
+                    th:text="${#numbers.formatDecimal(d.total,1,'POINT',3,'COMMA')+' L'}"
+                  ></span>
                   <span
                     th:if="${d.incomplete}"
                     class="ml-1 text-amber-700"
                     title="Medições incompletas ou suspeitas neste dia"
-                    >*</span
                   >
+                    *
+                  </span>
                 </td>
               </tr>
             </tbody>
@@ -261,7 +264,7 @@
             class="block rounded-xl focus-visible:outline-2 focus-visible:outline-brand-600"
             th:aria-label="${'Ampliar gráfico de '+s.name}"
           >
-            <div th:replace="~{sensors/chart :: chart(${charts[s.id]}, ${s.type.unit()})}"></div>
+            <div th:replace="~{sensors/chart :: chart(${charts[s.id]}, ${s.type})}"></div>
             <span class="mt-3 block text-sm font-semibold text-brand-700">Ampliar gráfico ↗</span>
           </a>
           <a
@@ -270,7 +273,7 @@
             class="block rounded-xl"
             th:aria-label="${'Ampliar gráfico de demonstração de '+s.name}"
           >
-            <div th:replace="~{sensors/chart :: chart(${charts[s.id]}, ${s.type.unit()})}"></div>
+            <div th:replace="~{sensors/chart :: chart(${charts[s.id]}, ${s.type})}"></div>
             <span class="mt-3 block text-sm font-semibold text-brand-700">Ampliar gráfico ↗</span>
           </a>
           <footer

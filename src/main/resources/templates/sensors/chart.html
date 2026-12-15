@@ -2,23 +2,23 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
   <body>
     <section
-      th:fragment="chart(chart, unit)"
+      th:fragment="chart(chart, type)"
       class="mt-5"
       aria-label="Gráfico de leituras no período selecionado"
     >
       <h3
         class="text-sm font-semibold text-slate-700"
-        th:text="${'Evolução · '+periodLabel+' ('+unit+')'}"
+        th:text="${'Evolução · '+periodLabel+' ('+type.chartUnit()+')'}"
       ></h3>
       <p
         class="mt-1 text-xs text-slate-500"
-        th:text="${chartIntervalLabel != null ? chartIntervalLabel+' · horário de Brasília' : (dailyChart ? 'Médias por dia · horário de Brasília' : 'Médias por hora · horário de Brasília')}"
+        th:text="${type.chartMetric()+' '+(chartInterval != null ? chartInterval : (dailyChart ? 'por dia' : 'por hora'))+' · horário de Brasília'}"
       ></p>
       <svg
         th:if="${chart != null}"
         viewBox="0 0 600 195"
         role="img"
-        aria-label="Médias no período selecionado. Consulte os pontos para ver data e valor."
+        th:aria-label="${type.chartMetric()+' no período selecionado. Consulte os pontos para ver data e valor.'}"
         class="mt-3 w-full"
       >
         <line x1="40" y1="30" x2="580" y2="30" stroke="#e2e8f0" />
@@ -38,7 +38,7 @@
           th:aria-label="${point.label}"
           tabindex="0"
         >
-          <title th:text="${point.label+' (unidade: '+unit+')'}"></title>
+          <title th:text="${point.label+' (unidade: '+type.chartUnit()+')'}"></title>
         </circle>
       </svg>
       <p
