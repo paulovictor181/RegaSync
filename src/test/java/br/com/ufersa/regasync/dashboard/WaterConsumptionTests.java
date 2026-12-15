@@ -81,6 +81,22 @@ class WaterConsumptionTests extends IntegrationTestSupport {
         assertThat(month.days()).hasSize(WaterConsumptionService.MAX_DAILY_ROWS);
         assertThat(month.days().getLast().day()).isEqualTo(LocalDate.of(2026,11,30));
     }
+    @Test void flowDetailShowsConsumptionOfThatSensorOnly() throws Exception {
+        Instant at=period.start().plusSeconds(3600);
+        reading("total",at,100000,600000);
+        manual("esp32",at.minusSeconds(150),at,25000);
+        var other=sensors.saveAndFlush(new Sensor("Fluxo horta",SensorType.FLUXO,2,null,null,BigDecimal.valueOf(1000)));
+        readings.saveAndFlush(new SensorReading(other,"horta",at,40000,600000L,BigDecimal.valueOf(4)));
+        assertThat(service.consumption(period).total()).isEqualByComparingTo("140");
+        var mine=service.consumption(period,flow.getId());
+        assertThat(mine.automatic()).isEqualByComparingTo("75");
+        assertThat(mine.manual()).isEqualByComparingTo("25");
+        assertThat(service.consumption(period,other.getId()).total()).isEqualByComparingTo("40");
+        String html=mvc.perform(get("/sensores/"+flow.getId()).param("from","2026-11-09").param("to","2026-11-09"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(html).contains("Água utilizada no período","100,000 L","Automático: 75,000 L","Manual: 25,000 L")
+                .doesNotContain("140,000 L");
+    }
     @Test void emptyAndManualOnlyPeriodsHaveSafePercentages() {
         var empty=service.consumption(period);
         assertThat(empty.total()).isZero();assertThat(empty.automaticPercent()).isZero();assertThat(empty.manualPercent()).isZero();

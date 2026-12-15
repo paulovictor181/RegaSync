@@ -28,6 +28,7 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading,Lon
                     (r.converted_value<0 or r.converted_value>:maximum or (r.converted_value>0 and r.converted_value<:minimum)) as suspect
                 from sensor_readings r where r.interval_ms>0 and r.measured_at>=:from
                     and r.measured_at-r.interval_ms*interval '1 millisecond'<:to
+                    and (cast(:sensorId as bigint) is null or r.sensor_id=cast(:sensorId as bigint))
             ), allocated as (
                 select s.*,least(s.seconds,coalesce((select sum(greatest(0,extract(epoch from
                     least(s.measured_at,coalesce(m.measured_end_at,case when m.status<>'COMPLETED' then greatest(m.feedback_at,current_timestamp) else m.feedback_at end),cast(:to as timestamptz))
@@ -42,7 +43,8 @@ public interface SensorReadingRepository extends JpaRepository<SensorReading,Lon
                 count(*) filter(where suspect and seconds>0) as excludedSamples
             from allocated
             """,nativeQuery=true)
-    FlowTotals flowTotals(Instant from,Instant to,String device,BigDecimal minimum,BigDecimal maximum);
+    /** Totais de fluxo no período; {@code sensorId} nulo soma todos os sensores de fluxo. */
+    FlowTotals flowTotals(Instant from,Instant to,String device,BigDecimal minimum,BigDecimal maximum,Long sensorId);
 
     interface HourlyAverage {
         Long getSensorId();

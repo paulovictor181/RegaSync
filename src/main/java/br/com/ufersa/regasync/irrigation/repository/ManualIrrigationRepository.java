@@ -18,6 +18,7 @@ public interface ManualIrrigationRepository extends JpaRepository<ManualIrrigati
                     liters*60/nullif(extract(epoch from coalesce(measured_end_at,feedback_at)-started_at),0) as rate
                 from manual_irrigations where device_username=:device and started_at is not null
                     and coalesce(measured_end_at,feedback_at)>=:from and started_at<:to
+                    and (cast(:sensorId as bigint) is null or sensor_id=cast(:sensorId as bigint))
             ), assessed as (
                 select *, (liters>0 and (rate is null or rate<:minimum or rate>:maximum)) as suspect,
                     case when ended=started_at then case when started_at>=:from and started_at<:to then liters else 0 end
@@ -29,7 +30,7 @@ public interface ManualIrrigationRepository extends JpaRepository<ManualIrrigati
                 count(*) filter(where suspect and volume>0) as excludedSessions from assessed
             """,nativeQuery=true)
     ManualTotals consumption(String device,java.time.Instant from,java.time.Instant to,
-                             java.math.BigDecimal minimum,java.math.BigDecimal maximum);
+                             java.math.BigDecimal minimum,java.math.BigDecimal maximum,Long sensorId);
 
     Optional<ManualIrrigation> findFirstByDeviceUsernameAndStatusNotOrderByIdDesc(String device, Status status);
     Optional<ManualIrrigation> findFirstBySensorIdAndOwnerEmailOrderByIdDesc(long sensor, String owner);

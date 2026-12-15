@@ -46,6 +46,30 @@
           th:text="${@brazilianDates.format(latest.measuredAt)}"
         ></time>
       </section>
+      <section
+        th:if="${consumption != null}"
+        aria-labelledby="sensor-water-title"
+        class="mt-6 rounded-2xl border border-slate-200 bg-white p-7"
+      >
+        <h2 id="sensor-water-title" class="text-sm text-slate-500">Água utilizada no período</h2>
+        <p
+          class="mt-2 text-4xl font-semibold"
+          th:text="${#numbers.formatDecimal(consumption.total,1,'POINT',3,'COMMA')+' L'}"
+        ></p>
+        <p
+          class="mt-2 text-sm text-slate-500"
+          th:text="${'Automático: '+#numbers.formatDecimal(consumption.automatic,1,'POINT',3,'COMMA')+' L · Manual: '+#numbers.formatDecimal(consumption.manual,1,'POINT',3,'COMMA')+' L · '+periodLabel+' (Brasília)'}"
+        ></p>
+        <p th:if="${consumption.incomplete}" class="notice-error mt-3">
+          O volume manual supera o fluxo válido recebido no período. Há medições incompletas ou
+          suspeitas; confira o sensor e a calibração.
+        </p>
+        <p
+          th:if="${consumption.excludedSamples>0 or consumption.excludedManualSessions>0}"
+          class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-800"
+          th:text="${'Possível interferência: '+consumption.excludedSamples+' leituras de fluxo e '+consumption.excludedManualSessions+' sessões manuais excluídas do total.'}"
+        ></p>
+      </section>
       <div th:replace="~{sensors/calibration-status :: status(${sensor})}"></div>
       <h2 class="mt-10 text-xl font-semibold">Histórico de leituras</h2>
       <form
@@ -107,6 +131,7 @@
               <th class="p-4">Medição (Brasília)</th>
               <th class="p-4">Valor bruto</th>
               <th class="p-4">Valor calculado</th>
+              <th th:if="${consumption != null}" class="p-4">Volume</th>
               <th class="p-4">Calibração</th>
             </tr>
           </thead>
@@ -121,6 +146,11 @@
                 class="p-4"
                 th:text="${#numbers.formatDecimal(r.convertedValue,1,2)+' '+r.unit}"
               ></td>
+              <td
+                th:if="${consumption != null}"
+                class="p-4 tabular-nums"
+                th:text="${r.volumeLiters==null?'—':#numbers.formatDecimal(r.volumeLiters,1,'POINT',3,'COMMA')+' L'}"
+              ></td>
               <td class="p-4">
                 <span th:text="${r.calibrationVersion}"></span>
                 <span
@@ -132,7 +162,7 @@
               </td>
             </tr>
             <tr th:if="${readings.empty}">
-              <td colspan="4" class="p-8 text-center text-slate-500">Ainda não há leituras.</td>
+              <td th:colspan="${consumption != null ? 5 : 4}" class="p-8 text-center text-slate-500">Ainda não há leituras.</td>
             </tr>
           </tbody>
         </table>

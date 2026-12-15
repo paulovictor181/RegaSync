@@ -40,11 +40,17 @@ public class WaterConsumptionService {
         }
         return new DailyTable(rows,truncated);
     }
+    /** Consumo de todos os sensores de fluxo (dashboard). */
     @Transactional(readOnly=true)
     public Consumption consumption(ReportPeriod period) {
+        return consumption(period,null);
+    }
+    /** Consumo de um único sensor de fluxo (página de detalhes); {@code sensorId} nulo soma todos. */
+    @Transactional(readOnly=true)
+    public Consumption consumption(ReportPeriod period,Long sensorId) {
         var limits=quality.limits();
-        var flow=readings.flowTotals(period.start(),period.end(),device,limits.minimum(),limits.maximum());
-        var sessions=manual.consumption(device,period.start(),period.end(),limits.minimum(),limits.maximum());
+        var flow=readings.flowTotals(period.start(),period.end(),device,limits.minimum(),limits.maximum(),sensorId);
+        var sessions=manual.consumption(device,period.start(),period.end(),limits.minimum(),limits.maximum(),sensorId);
         BigDecimal measured=flow.getMeasured();
         BigDecimal hand=sessions.getLiters();
         BigDecimal automatic=flow.getAutomatic().max(BigDecimal.ZERO);

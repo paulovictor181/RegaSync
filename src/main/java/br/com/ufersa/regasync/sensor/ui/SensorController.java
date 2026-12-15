@@ -1,5 +1,6 @@
 package br.com.ufersa.regasync.sensor.ui;
 
+import br.com.ufersa.regasync.dashboard.service.WaterConsumptionService;
 import br.com.ufersa.regasync.sensor.form.SensorForm;
 import br.com.ufersa.regasync.sensor.model.SensorType;
 import br.com.ufersa.regasync.sensor.service.SensorService;
@@ -25,7 +26,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class SensorController {
     private final SensorService service;
     private final SensorChartService charts;
-    public SensorController(SensorService service, SensorChartService charts){this.service=service;this.charts=charts;}
+    private final WaterConsumptionService water;
+    public SensorController(SensorService service, SensorChartService charts, WaterConsumptionService water){this.service=service;this.charts=charts;this.water=water;}
     @GetMapping("/sensores") public String list(@RequestParam(required=false) String q,@RequestParam(required=false) SensorType type,
             @RequestParam(required=false) Boolean active,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="10") int size,
             @RequestParam(defaultValue="name") String sort,@RequestParam(defaultValue="asc") String direction,Model model){
@@ -50,6 +52,7 @@ public class SensorController {
         model.addAttribute("sensor",sensor);
         model.addAttribute("chart",charts.charts(List.of(id),period.start(),period.end()).get(id));
         model.addAttribute("latest",service.latest(id).orElse(null));
+        model.addAttribute("consumption",sensor.getType()==SensorType.FLUXO?water.consumption(period,sensor.getId()):null);
         model.addAttribute("readings",history);
         model.addAttribute("from",from);model.addAttribute("to",to);
         model.addAttribute("sort",field);model.addAttribute("direction",order.getOrderFor(field).getDirection().name().toLowerCase(Locale.ROOT));
